@@ -1,0 +1,114 @@
+<!-- {{ details.response }} -->
+
+<script>
+  let time_current = 0;
+  let time_total = 0;
+  let progress_percent = 0;
+  let [current_h, current_m, current_minutes] = [0,0,0];
+  let [total_h, total_m, total_minutes] = [0,0,0];
+
+  const parse_time = (time_str) => {
+    let hours = 0;
+    let minutes = 0;
+    const hour_match = time_str.match(/(\d+)\s*h/);
+    const minute_match = time_str.match(/(\d+)\s*m/);
+    if (hour_match) {
+      hours = parseInt(hour_match[1], 10);
+    }
+    if (minute_match) {
+      minutes = parseInt(minute_match[1], 10);
+    }
+    const total_minutes = hours * 60 + minutes;
+    return [hours, minutes, total_minutes];
+  };
+
+  const create_progress_bar = (element_id, progress_percent) => {
+    console.log(element_id, progress_percent);
+    const container_el = document.getElementById(element_id);
+    if (!container_el) {
+      console.error(`Element with ID "${element_id}" not found.`);
+      return;
+    }
+  
+    const percent = Math.min(Math.max(progress_percent, 0), 100);
+  
+    container_el.innerHTML = '';
+  
+    const outer_bar = document.createElement('div');
+    outer_bar.style.width = '100%';
+    outer_bar.style.height = '10px';
+    outer_bar.style.borderRadius = '4px';
+    outer_bar.style.overflow = 'hidden';
+    outer_bar.className = 'bg-gray-7';
+  
+    const inner_bar = document.createElement('div');
+    inner_bar.style.height = '100%';
+    inner_bar.style.width = `${percent}%`;
+    inner_bar.className = 'bg-gray-1';
+  
+    outer_bar.appendChild(inner_bar);
+    container_el.appendChild(outer_bar);
+  };
+
+</script>
+
+<div class="layout">
+<div class="grid grid--cols-2"> <!-- Wrapper -->
+{% for stream in details.response %}
+  <div id="media_{{ forloop.index }}"> <!-- Col -->
+  {% if stream.stream.type == "episode" %}
+    <span class="title">{{ stream.stream.series }}</span>
+  {% else %}
+    <span class="title">{{ stream.stream.name }}</span>
+  {% endif %}
+    <div class="item item--emphasis-1">
+      <div><img src="{{ stream.stream.poster }}" height="100px" class="image-dither" /></div>
+
+      <div class="content">
+        <div class="flex">
+          <span class="label label--small">Released: {{ stream.stream.year }}</span>
+        </div>
+
+        <span class="description">
+        {% if stream.stream.type == "episode" %}
+          S{{stream.stream.season}} E{{stream.stream.episode}} - {{ stream.stream.name }}
+        {% else %}
+          &nbsp;
+        {% endif %}
+        </span>
+
+        
+        <div class="flex gap--small mb--1"></div>
+        <span class="label label--small">User: {{ stream.user.title }}</span>
+        
+        <div class="flex gap--small mb--1"></div>
+        <div class="flex gap--small mb--1">
+          <span  class="label label--small" id="status_progress_{{ forloop.index }}"></span>
+        </div>
+        <div class="flex gap--small mb--1" style="height: 10px; width: 100px;" id="bar_progress_{{ forloop.index }}"></div>
+      </div>
+    </div>
+    <script>
+      time_current = "{{stream.stream.progress.current}}";
+      [current_h, current_m, current_minutes] = parse_time(time_current);
+      console.log(`current minutes: ${current_minutes}`);
+    
+      time_total = "{{stream.stream.progress.length}}";
+      [total_h, total_m, total_minutes] = parse_time(time_total);
+      console.log(`total minutes: ${total_minutes}`);
+  
+      progress_percent = Math.round((current_minutes / total_minutes) * 100);
+      console.log(`percent: ${progress_percent}%`);
+      create_progress_bar('bar_progress_{{ forloop.index }}', progress_percent);
+
+      document.getElementById("status_progress_{{ forloop.index }}").innerText = `${time_current} / ${time_total} - ${progress_percent}%`;
+    </script>
+  </div> <!-- End Col -->
+  {% endfor %}
+</div> <!-- End Wrapper -->
+</div>
+
+<div class="title_bar">
+  <img class="image" src="https://notifiarr.com/images/logo/notifiarr.png" />
+  <span class="title">Notifiarr - Now Playing</span>
+</div>

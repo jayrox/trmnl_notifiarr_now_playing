@@ -1,0 +1,23 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+polling_url: https://notifiarr.com/api/v1/user/plex/{{ api_key }}
+polling_headers: x-api-key={{ api_key }}&content-type=application/json
+polling_body: ''
+id: 141191
+custom_fields:
+- keyname: doesnt_matter
+  name: About This Plugin
+  field_type: author_bio
+  description: Displays currently playing media using Notifiarr.com
+  github_url: https://github.com/jayrox/trmnl_notifiarr_now_playing/
+  email_address: trmnl@nullriot.com
+- keyname: api_key
+  field_type: string
+  name: Notifiarr API Key
+  description: Enter your Notifiarr API Key (Notifiarr > Profile > API Keys)
+name: Notifiarr - Now Playing
+refresh_interval: 15
